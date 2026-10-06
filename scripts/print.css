@@ -1,0 +1,77 @@
+/* 配布用 PDF の紙面スタイル。tools/md2pdf.mjs が印刷直前に注入する。
+ *
+ * 前提: 描画済みのプレビュー(Vivify)の DOM にそのまま被せる。レンダリング経路を
+ * 増やさないため、HTML を組み直すのではなく **見た目だけ紙に合わせる**。
+ *
+ * 画面用の指定(900px 固定幅・ビューア UI)は紙では邪魔になるので打ち消す。
+ * 余白と用紙サイズは printToPDF 側で指定するので、ここでは @page を使わない
+ * （両方で指定すると preferCSSPageSize の有無で結果が変わって分かりにくい）。 */
+
+/* ビューアの UI は紙に出さない */
+#top-nav,
+#front-matter-button,
+.vivify-scroll-anchor {
+    display: none !important;
+}
+
+/* 画面用の読み幅(900px)を外して紙幅いっぱいに使う */
+body {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 10.5pt;
+    line-height: 1.6;
+}
+
+/* 図・表・コードはページをまたがせない。
+ * またいだ図は意味が壊れる(波形が途中で切れる・ラダーの縦線が分断される)ので、
+ * 多少の余白を犠牲にしても丸ごと次ページへ送る。 */
+pre,
+table,
+svg,
+img,
+figure,
+blockquote,
+.viv-chart,
+.ladder-svg,
+.mermaid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+/* 見出しだけがページ末尾に取り残されるのを防ぐ */
+h1, h2, h3, h4, h5, h6 {
+    break-after: avoid;
+    page-break-after: avoid;
+    break-inside: avoid;
+}
+
+/* 段落の泣き別れ(1行だけ残る/送られる)を抑える */
+p, li {
+    orphans: 3;
+    widows: 3;
+}
+
+/* 図が紙幅を超えたら縮める（はみ出して切れるより読めるほうを優先） */
+img, svg, .viv-chart canvas {
+    max-width: 100% !important;
+    height: auto !important;
+}
+
+/* コードブロックは折り返す。紙では横スクロールできないので切れると読めなくなる */
+pre, pre code {
+    white-space: pre-wrap !important;
+    word-break: break-word;
+}
+
+/* 表は紙幅に収める */
+table {
+    width: 100%;
+    table-layout: auto;
+}
+
+/* リンクは色だけ残す（配布用なので URL の展開はしない。
+ * 必要なら md 本文に書くほうが、紙でも画面でも同じに読める） */
+a {
+    text-decoration: none;
+}

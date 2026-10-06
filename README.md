@@ -42,6 +42,9 @@ scripts/                       レンダラの正本（ホストを知らない�
   wavedrom-skin-default.js     vendored
   chart.umd.js                 vendored
   json5.min.js                 vendored
+  print.css                    PDF 化のときだけ被せる紙面スタイル
+tools/
+  md2pdf.mjs                   md → 配布用 PDF（headless Chrome）
 adapters/
   vivify/config.json           Vivify 用の設定
   vivify/shim.js               Vivify 固有の処理（更新検出・エラーブリッジ）
@@ -59,6 +62,49 @@ sample.fig.svg                 sample.md が参照する図（schemdraw、ソー
 `ladder.glue.js` は **リポジトリに持たない**。
 [totochi-2022/ladder_viewer](https://github.com/totochi-2022/ladder_viewer) の
 build フック（`vivify-glue.sh`）が `scripts/` に生成する。
+
+## PDF にする（配布用）
+
+```sh
+node tools/md2pdf.mjs <file.md> [-o out.pdf] [--page-numbers]
+                      [--paper A4|A3|Letter] [--margin 15mm] [--landscape]
+```
+
+nvim からは **`:MdPdf`**（`:MdPdf --page-numbers` のように引数をそのまま渡せる）。
+
+**プレビューで見えているページをそのまま撮る**。HTML を組み直さないので、
+レンダリング経路が2本に増えない（この kit を作った動機そのもの）。
+
+### なぜブラウザの印刷ではないのか
+印刷ダイアログ経由だと**ヘッダ（日付・URL）とフッタが既定で付き**、余白も選べない。
+CDP の `Page.printToPDF` を直接叩けば全部こちらで決められる。
+
+### なぜ wkhtmltopdf ではないのか
+この kit の図は**クライアント側 JS** が描く。wkhtmltopdf の Qt WebKit は古く、
+wavedrom / chart / kvlist / mermaid が動かないか崩れる。**図が落ちた PDF** になる。
+静的な HTML フォームなら wkhtmltopdf で十分だが、ここでは用途が違う。
+
+### 紙面の決めごと（`scripts/print.css`）
+- **図・表・コードはページをまたがせない**（`break-inside: avoid`）。
+  またいだ図は意味が壊れる（波形が切れる・ラダーの縦線が分断される）ので、
+  余白ができても丸ごと次ページへ送る
+- 見出しだけがページ末尾に残るのを防ぐ／段落の泣き別れを抑える
+- 画面用の読み幅（900px）を外して紙幅いっぱいに使う。ビューアの UI は出さない
+- コードブロックは折り返す（紙では横スクロールできない）
+- **見出しの通し番号は振らない**。md 本文に書いた見出しがそのまま出る
+
+### 依存
+`google-chrome`（または chromium）と Node 20+ だけ。**npm パッケージは使わない**
+（Node 組み込みの WebSocket で CDP を直接話す）。専用の一時プロファイルで
+headless を起動するので、`:9222` / `:9223` のデバッグ Chrome とは衝突しない。
+
+### 図が欠けるときは
+描画完了を `MdPreviewKit.pending()`（未描画フェンス数）・mermaid の `data-processed`・
+`img.complete` で待ってから撮る。間に合わないときは警告を出して**何が未完了か**を表示する。
+`--timeout <秒>` で延ばせる。
+
+**`pending()` が無い**と言われたら、vivify-server が**古い `core.js` を読み込んだまま**。
+`pkill vivify-server` で落とせば次回読み直す（scripts を編集した直後に起きる）。
 
 ## アダプタ
 

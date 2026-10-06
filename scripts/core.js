@@ -152,7 +152,19 @@
         parse: parse,
         fenceText: fenceText,
         error: showError,
-        refresh: refresh
+        refresh: refresh,
+
+        // まだ描画されていないフェンスの数。0 なら登録済みレンダラは描き終えている。
+        // 印刷(PDF化)のように「完成を待ってから撮る」側が必要とする。セレクタの
+        // 知識を外に複製させないため、registry を持つ core 自身が答える。
+        // 依存待ちでポーリング中かどうかも含める（ライブラリ未読込で未描画のため）。
+        pending: function () {
+            var n = 0;
+            for (var i = 0; i < registry.length; i++) {
+                n += findFences(document, registry[i].lang).length;
+            }
+            return n;
+        }
     };
 
     // ★ previewScripts は非同期に読まれ、順序が保証されない(VS Code)。
