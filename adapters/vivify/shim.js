@@ -77,10 +77,10 @@
         });
     }
 
-    // ---- 直せる図（.fig.svg・.drawio.svg 等）を押すと、claude-desk の直す画面へ ----
+    // ---- 直せる図（.fig.svg・.drawio.svg 等）と画像を押すと、claude-desk の直す画面（画像は注釈）へ ----
     // Vivify は画像を出すだけなので、押した時に claude-desk の /figview（図と「✏ 直す」）へ移る。
     // claude-desk の場所は window.MDKIT_FIG_EDIT（既定 http://localhost:8770/figview?p=）。
-    var FIG_RE = /\.fig\.(svg|png|jpe?g)$|\.drawio(\.svg|\.png)?$|\.ann\.png$/i;
+    var FIG_RE = /\.fig\.(svg|png|jpe?g)$|\.drawio(\.svg|\.png)?$|\.(png|jpe?g|webp|gif|bmp)$/i;  // 画像は注釈（レタッチ）
     function figPath(img) {
         try {
             var u = new URL(img.src, location.href);
@@ -99,7 +99,9 @@
                 img.setAttribute('data-fig-edit', p ? '1' : '0');
                 if (!p) continue;
                 var a = document.createElement('a');
-                a.href = base + encodeURIComponent(p);
+                var md = decodeURIComponent(location.pathname).replace(/^\/viewer/, '');
+                if (md.indexOf('/~/') === 0) md = md.slice(1);
+                a.href = base + encodeURIComponent(p) + (/\.(md|markdown)$/i.test(md) ? '&md=' + encodeURIComponent(md) : '');  // md の画像の差し替え用
                 a.title = '押すと直す画面へ（claude-desk）';
                 a.style.cssText = 'position:relative;display:inline-block';
                 var b = document.createElement('span');
