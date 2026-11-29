@@ -106,7 +106,8 @@
                 a.style.cssText = 'position:relative;display:inline-block';
                 var b = document.createElement('span');
                 b.textContent = '✏';
-                b.style.cssText = 'position:absolute;top:4px;right:4px;padding:2px 6px;border-radius:6px;background:#1d6fd8;color:#fff;font-size:13px';
+                b.style.cssText = 'position:absolute;top:3px;right:3px;padding:0 4px;border-radius:4px;background:rgba(127,127,127,.25);color:#fff;font-size:11px;line-height:1.5;opacity:.45';
+                a.onmouseenter = function () { b.style.opacity = '.95'; }; a.onmouseleave = function () { b.style.opacity = '.45'; };
                 img.parentNode.insertBefore(a, img);
                 a.appendChild(img);
                 a.appendChild(b);
