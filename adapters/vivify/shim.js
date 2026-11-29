@@ -77,9 +77,49 @@
         });
     }
 
+    // ---- 直せる図（.fig.svg・.drawio.svg 等）と画像を押すと、claude-desk の直す画面（画像は注釈）へ ----
+    // Vivify は画像を出すだけなので、押した時に claude-desk の直す画面（/figedit が種類で振り分ける）へ移る。
+    // claude-desk の場所は window.MDKIT_FIG_EDIT（既定 http://localhost:8770/figedit?p=）。
+    var FIG_RE = /\.fig\.(svg|png|jpe?g)$|\.drawio(\.svg|\.png)?$|\.(png|jpe?g|webp|gif|bmp)$/i;  // 画像は注釈（レタッチ）
+    function figPath(img) {
+        try {
+            var u = new URL(img.src, location.href);
+            if (u.host !== location.host) return '';
+            var p = decodeURIComponent(u.pathname).replace(/^\/viewer/, '');
+            if (p.indexOf('/~/') === 0) p = p.slice(1);  // Vivify は家の下を /viewer/~/… で出す（claude-desk は ~ を読める）
+            return FIG_RE.test(p) ? p : '';
+        } catch (_) { return ''; }
+    }
+    function installFigEdit() {
+        var base = window.MDKIT_FIG_EDIT || 'http://localhost:8770/figedit?p=';  // 直す画面へそのまま
+        var mark = function () {
+            var imgs = document.querySelectorAll('img:not([data-fig-edit])');
+            for (var i = 0; i < imgs.length; i++) {
+                var img = imgs[i], p = figPath(img);
+                img.setAttribute('data-fig-edit', p ? '1' : '0');
+                if (!p) continue;
+                var a = document.createElement('a');
+                var md = decodeURIComponent(location.pathname).replace(/^\/viewer/, '');
+                if (md.indexOf('/~/') === 0) md = md.slice(1);
+                a.href = base + encodeURIComponent(p) + (/\.(md|markdown)$/i.test(md) ? '&md=' + encodeURIComponent(md) : '');  // md の画像の差し替え用
+                a.title = '押すと直す画面へ（claude-desk）';
+                a.style.cssText = 'position:relative;display:inline-block';
+                var b = document.createElement('span');
+                b.textContent = '✏';
+                b.style.cssText = 'position:absolute;top:4px;right:4px;padding:2px 6px;border-radius:6px;background:#1d6fd8;color:#fff;font-size:13px';
+                img.parentNode.insertBefore(a, img);
+                a.appendChild(img);
+                a.appendChild(b);
+            }
+        };
+        mark();
+        window.addEventListener('vscode.markdown.updateContent', mark);
+    }
+
     function init() {
         installUpdateBridge();
         installNvimServerBridge();
+        installFigEdit();
     }
 
     if (document.readyState === 'loading') {

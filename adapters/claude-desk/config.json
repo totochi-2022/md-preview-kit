@@ -1,0 +1,14 @@
+{
+  "_comment": "claude-desk の /view が読む。パスは md-preview-kit の根からの相対。無いファイル（ladder.glue.js を生成していない等）は飛ばす。順番どおりに <script> で並べる",
+  "scripts": [
+    "scripts/json5.min.js",
+    "scripts/wavedrom.min.js",
+    "scripts/wavedrom-skin-default.js",
+    "scripts/chart.umd.js",
+    "scripts/core.js",
+    "scripts/renderers/wavedrom.js",
+    "scripts/renderers/chart.js",
+    "scripts/ladder.glue.js",
+    "adapters/claude-desk/shim.js"
+  ]
+}
