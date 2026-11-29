@@ -78,8 +78,8 @@
     }
 
     // ---- 直せる図（.fig.svg・.drawio.svg 等）と画像を押すと、claude-desk の直す画面（画像は注釈）へ ----
-    // Vivify は画像を出すだけなので、押した時に claude-desk の /figview（図と「✏ 直す」）へ移る。
-    // claude-desk の場所は window.MDKIT_FIG_EDIT（既定 http://localhost:8770/figview?p=）。
+    // Vivify は画像を出すだけなので、押した時に claude-desk の直す画面（/figedit が種類で振り分ける）へ移る。
+    // claude-desk の場所は window.MDKIT_FIG_EDIT（既定 http://localhost:8770/figedit?p=）。
     var FIG_RE = /\.fig\.(svg|png|jpe?g)$|\.drawio(\.svg|\.png)?$|\.(png|jpe?g|webp|gif|bmp)$/i;  // 画像は注釈（レタッチ）
     function figPath(img) {
         try {
@@ -91,7 +91,7 @@
         } catch (_) { return ''; }
     }
     function installFigEdit() {
-        var base = window.MDKIT_FIG_EDIT || 'http://localhost:8770/figview?p=';
+        var base = window.MDKIT_FIG_EDIT || 'http://localhost:8770/figedit?p=';  // 直す画面へそのまま
         var mark = function () {
             var imgs = document.querySelectorAll('img:not([data-fig-edit])');
             for (var i = 0; i < imgs.length; i++) {
